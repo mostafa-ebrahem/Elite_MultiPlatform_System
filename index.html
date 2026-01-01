@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Multi-Platform System | أكاديمية النخبة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; transition: direction 0.3s; }
+        body.ltr { font-family: 'Inter', sans-serif; direction: ltr; }
+        .platform-icon { width: 24px; text-align: center; display: inline-block; margin-left: 5px; }
+        .card-hover:hover { transform: translateY(-3px); transition: 0.3s; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #888; border-radius: 3px; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+        }
+        /* Progress Bar Animation */
+        .progress-bar-fill { transition: width 1s ease-in-out; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-4 shadow-lg sticky top-0 z-50 border-b-4 border-blue-500">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleLanguage()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded font-bold text-sm transition">
+                    <span id="langBtnText">English</span>
+                </button>
+                <h1 class="text-lg md:text-2xl font-bold"><i class="fas fa-network-wired mx-2"></i><span data-key="appTitle">نظام إدارة المحتوى المتكامل</span></h1>
+            </div>
+            <span class="text-xs md:text-sm bg-slate-800 px-3 py-1 rounded-full border border-slate-700" data-key="academyName">أكاديمية النخبة الدولية</span>
+        </div>
+    </header>
+
+    <div class="container mx-auto p-4 flex flex-col lg:flex-row gap-6">
+
+        <!-- Sidebar: Inputs -->
+        <div class="w-full lg:w-1/3 bg-white rounded-lg shadow-lg h-[85vh] flex flex-col no-print">
+            <div class="p-4 border-b bg-slate-50 rounded-t-lg">
+                <h2 class="text-lg font-bold text-slate-800"><i class="fas fa-edit mx-2"></i><span data-key="inputTitle">إدخال البيانات</span></h2>
+                <div class="mt-4 space-y-3">
+                    <!-- Month Selector -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1" data-key="selectMonth">اختر الشهر</label>
+                        <select id="monthInput" onchange="handleMonthChange()" class="w-full border p-2 rounded text-sm bg-white focus:outline-none focus:border-blue-500">
+                            <option value="Jan">January (يناير)</option>
+                            <option value="Feb">February (فبراير)</option>
+                            <option value="Mar">March (مارس)</option>
+                            <option value="Apr">April (أبريل)</option>
+                            <option value="May">May (مايو)</option>
+                            <option value="Jun">June (يونيو)</option>
+                            <option value="Jul">July (يوليو)</option>
+                            <option value="Aug">August (أغسطس)</option>
+                            <option value="Sep">September (سبتمبر)</option>
+                            <option value="Oct">October (أكتوبر)</option>
+                            <option value="Nov">November (نوفمبر)</option>
+                            <option value="Dec">December (ديسمبر)</option>
+                        </select>
+                    </div>
+
+                    <!-- Target Input (Feature #2) -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1 text-green-700" data-key="targetLabel">الهدف الشهري (الوصول)</label>
+                        <div class="relative">
+                            <input type="number" id="targetReachInput" oninput="saveData()" class="w-full border p-2 rounded text-sm bg-green-50 focus:border-green-500" placeholder="0">
+                            <i class="fas fa-bullseye absolute top-2.5 left-3 text-green-400 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="multiPlatformForm" onsubmit="calculateReport(event)" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-6">
+                <div id="platformsContainer">
+                    <!-- Platforms Generated via JS -->
+                </div>
+            </form>
+
+            <div class="p-4 border-t bg-slate-50 rounded-b-lg flex gap-2">
+                <button onclick="document.getElementById('multiPlatformForm').dispatchEvent(new Event('submit'))" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded transition shadow-md flex justify-center items-center gap-2">
+                    <i class="fas fa-calculator"></i> <span data-key="genReportBtn">إصدار التقرير</span>
+                </button>
+                <!-- Export Button (Feature #4) -->
+                <button onclick="exportToCSV()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded transition shadow-md flex justify-center items-center" title="Export Excel/CSV">
+                    <i class="fas fa-file-csv"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="w-full lg:w-2/3 flex flex-col gap-6">
+            
+            <!-- Target Progress Bar (Feature #2) -->
+            <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-sm text-slate-700"><i class="fas fa-trophy text-yellow-500 mx-2"></i><span data-key="targetProgressTitle">تحقيق المستهدف</span></h3>
+                    <span class="text-xs font-bold text-slate-500" id="targetTextDisplay">0 / 0</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                    <div id="targetProgressBar" class="bg-green-500 h-4 rounded-full progress-bar-fill flex items-center justify-center text-[9px] text-white font-bold" style="width: 0%">0%</div>
+                </div>
+            </div>
+
+            <!-- AI Insights (New Feature #5) -->
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-lg shadow">
+                <h3 class="font-bold text-indigo-900 mb-2 flex items-center">
+                    <i class="fas fa-robot mx-2 text-indigo-600"></i>
+                    <span data-key="aiTitle">توصيات الذكاء الاصطناعي (AI Insights)</span>
+                </h3>
+                <ul id="aiSuggestionsList" class="list-disc list-inside text-sm text-indigo-800 space-y-1 pl-2">
+                    <li data-key="aiWaiting" class="italic opacity-70">اضغط على "إصدار التقرير" للحصول على تحليل ذكي...</li>
+                </ul>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-lg shadow card-hover border-r-4 border-l-4 border-blue-600">
+                    <div class="text-gray-500 text-xs font-bold uppercase" data-key="totalReachLabel">إجمالي الوصول / المشاهدات</div>
+                    <div class="text-2xl font-bold text-blue-900 mt-1" id="grandReach">0</div>
+                    <div class="text-[10px] text-gray-400" data-key="totalReachSub">عبر جميع المنصات</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow card-hover border-r-4 border-l-4 border-green-600">
+                    <div class="text-gray-500 text-xs font-bold uppercase" data-key="totalEngLabel">إجمالي التفاعل</div>
+                    <div class="text-2xl font-bold text-green-900 mt-1" id="grandEng">0</div>
+                    <div class="text-[10px] text-gray-400" data-key="totalEngSub">لايك، كومنت، شير</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow card-hover border-r-4 border-l-4 border-purple-600">
+                    <div class="text-gray-500 text-xs font-bold uppercase" data-key="topPlatformLabel">المنصة الأفضل</div>
+                    <div class="text-xl font-bold text-purple-900 mt-1" id="topPlatformName">-</div>
+                    <div class="text-[10px] text-purple-600" id="topPlatformStat">-</div>
+                </div>
+            </div>
+
+            <!-- Comparison Chart -->
+            <div class="bg-white p-5 rounded-lg shadow">
+                <h3 class="font-bold text-slate-700 mb-4 border-b pb-2 flex justify-between items-center">
+                    <span><i class="fas fa-chart-bar mx-2"></i><span data-key="chartTitle">مقارنة الأداء</span></span>
+                </h3>
+                <div class="h-64">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Historical Trend Chart (New Feature #1) -->
+            <div class="bg-white p-5 rounded-lg shadow">
+                <h3 class="font-bold text-slate-700 mb-4 border-b pb-2 flex justify-between items-center">
+                    <span><i class="fas fa-chart-line mx-2"></i><span data-key="trendTitle">اتجاه الأداء التاريخي (Trend)</span></span>
+                </h3>
+                <div class="h-64">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Table -->
+            <div class="bg-white p-5 rounded-lg shadow overflow-x-auto">
+                <h3 class="font-bold text-slate-700 mb-4 text-sm" data-key="tableTitle">تفاصيل الأداء لكل منصة</h3>
+                <table class="w-full text-right text-xs md:text-sm border-collapse">
+                    <thead class="bg-slate-100 text-slate-600">
+                        <tr>
+                            <th class="p-2 border-b text-start" data-key="colPlatform">المنصة</th>
+                            <th class="p-2 border-b text-center" data-key="colContent">المحتوى</th>
+                            <th class="p-2 border-b text-center" data-key="colReach">الوصول/المشاهدات</th>
+                            <th class="p-2 border-b text-center" data-key="colEng">التفاعل</th>
+                            <th class="p-2 border-b text-center" data-key="colRate">المعدل %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailsTableBody">
+                        <tr><td colspan="5" class="p-4 text-center text-gray-400" data-key="noData">أدخل البيانات واضغط "إصدار التقرير"</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Email Generator -->
+            <div class="bg-slate-800 text-white p-6 rounded-lg shadow no-print">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-yellow-400"><i class="fas fa-envelope mx-2"></i><span data-key="emailTitle">التقرير النهائي (للنسخ)</span></h3>
+                    <button onclick="copyEmail()" class="text-xs bg-slate-600 hover:bg-slate-500 text-white px-3 py-2 rounded transition border border-slate-500">
+                        <i class="fas fa-copy"></i> <span data-key="copyBtn">نسخ النص</span>
+                    </button>
+                </div>
+                <textarea id="emailTemplate" class="w-full h-64 p-4 text-sm border border-slate-600 rounded bg-slate-900 text-slate-300 focus:outline-none font-mono leading-relaxed" readonly></textarea>
+                <div class="mt-3 text-end">
+                    <button onclick="window.print()" class="text-xs text-slate-400 hover:text-white underline">
+                        <i class="fas fa-print"></i> <span data-key="printBtn">طباعة PDF</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- Translations ---
+        const translations = {
+            ar: {
+                appTitle: "نظام إدارة المحتوى المتكامل",
+                academyName: "أكاديمية النخبة الدولية",
+                inputTitle: "إدخال بيانات المنصات",
+                selectMonth: "اختر الشهر",
+                genReportBtn: "إصدار التقرير",
+                totalReachLabel: "إجمالي الوصول / المشاهدات",
+                totalReachSub: "عبر جميع المنصات",
+                totalEngLabel: "إجمالي التفاعل",
+                totalEngSub: "لايك، كومنت، شير",
+                topPlatformLabel: "المنصة الأفضل",
+                chartTitle: "مقارنة الأداء",
+                trendTitle: "اتجاه الأداء التاريخي (Trend)",
+                aiTitle: "توصيات الذكاء الاصطناعي (AI Insights)",
+                aiWaiting: "اضغط على إصدار التقرير للحصول على تحليل ذكي...",
+                tableTitle: "تفاصيل الأداء لكل منصة",
+                colPlatform: "المنصة",
+                colContent: "المحتوى",
+                colReach: "الوصول/المشاهدات",
+                colEng: "التفاعل",
+                colRate: "المعدل %",
+                noData: "أدخل البيانات واضغط إصدار التقرير",
+                emailTitle: "التقرير النهائي (للنسخ)",
+                copyBtn: "نسخ النص",
+                printBtn: "طباعة PDF",
+                // Features Labels
+                targetLabel: "هدف الوصول الشهري (Monthly Target)",
+                targetProgressTitle: "تحقيق المستهدف",
+                // AI Suggestions
+                aiGoodJob: "عمل ممتاز! أرقام التفاعل مرتفعة.",
+                aiLowEng: "معدل التفاعل منخفض (< 1%). جرب استخدام أسئلة تفاعلية أو مسابقات.",
+                aiBoostVideo: "الفيديو يحقق نتائج جيدة، زد من إنتاج الـ Reels.",
+                aiCrossPromote: "لديك وصول عالٍ في {0} وتفاعل عالٍ في {1}. جرب النشر التبادلي!",
+                aiFocusPlatform: "منصة {0} تحتاج لمزيد من الاهتمام لزيادة نموها.",
+                // Dynamic Fields Labels
+                Posts: "منشورات",
+                Videos: "فيديوهات",
+                Reach: "الوصول",
+                Engagement: "التفاعل",
+                Views: "مشاهدات",
+                Likes: "إعجابات",
+                Comments: "تعليقات",
+                Messages: "رسائل",
+                LiViews: "مشاهدات (فيديو/مقال)",
+                Clicks: "النقرات",
+                CTR: "معدل النقر (CTR)",
+                Reactions: "التفاعلات",
+                VerifiedFollowers: "متابِعون موثَّقون",
+                Impressions: "مرات الظهور",
+                EngagementRateInput: "معدل المشاركة (Rate)",
+                TwEngagements: "المشاركات (Engagements)",
+                ProfileVisits: "زيارات الملف الشخصيّ",
+                Replies: "الردود",
+                Reposts: "إعادة النشر",
+                Bookmarks: "العلامات المرجعية",
+                TwShares: "المشاركات (Shares)",
+                ProfileViews: "مشاهدات الملف الشخصي",
+                WatchTime: "وقت المشاهدة (ساعات)",
+                Subscribers: "المشتركون",
+                Growth: "النمو (متابعين جدد)"
+            },
+            en: {
+                appTitle: "Integrated Content Ecosystem",
+                academyName: "Elite International Academy",
+                inputTitle: "Platform Data Input",
+                selectMonth: "Select Month",
+                genReportBtn: "Generate Report",
+                totalReachLabel: "Total Reach / Views",
+                totalReachSub: "Across all platforms",
+                totalEngLabel: "Total Engagement",
+                totalEngSub: "Likes, Comments, Shares",
+                topPlatformLabel: "Top Performer",
+                chartTitle: "Performance Comparison",
+                trendTitle: "Historical Performance Trend",
+                aiTitle: "AI Insights",
+                aiWaiting: "Click Generate Report to get smart insights...",
+                tableTitle: "Platform Performance Details",
+                colPlatform: "Platform",
+                colContent: "Content",
+                colReach: "Reach/Views",
+                colEng: "Engagement",
+                colRate: "Rate %",
+                noData: "Enter data and click Generate Report",
+                emailTitle: "Final Report (Ready to Copy)",
+                copyBtn: "Copy Text",
+                printBtn: "Print PDF",
+                // Features Labels
+                targetLabel: "Monthly Reach Target",
+                targetProgressTitle: "Target Achievement",
+                // AI Suggestions
+                aiGoodJob: "Great job! Engagement numbers are healthy.",
+                aiLowEng: "Engagement rate is low (< 1%). Try interactive questions or contests.",
+                aiBoostVideo: "Video content is performing well. Increase Reels production.",
+                aiCrossPromote: "High reach on {0} but better engagement on {1}. Try cross-promotion!",
+                aiFocusPlatform: "Platform {0} needs more attention to boost growth.",
+                // Dynamic Fields Labels
+                Posts: "Posts",
+                Videos: "Videos",
+                Reach: "Reach",
+                Engagement: "Engagement",
+                Views: "Views",
+                Likes: "Likes",
+                Comments: "Comments",
+                Messages: "Messages",
+                LiViews: "Views (Video/Article)",
+                Clicks: "Clicks",
+                CTR: "CTR",
+                Reactions: "Reactions",
+                VerifiedFollowers: "Verified Followers",
+                Impressions: "Impressions",
+                EngagementRateInput: "Engagement Rate",
+                TwEngagements: "Engagements (Total)",
+                ProfileVisits: "Profile Visits",
+                Replies: "Replies",
+                Reposts: "Reposts",
+                Bookmarks: "Bookmarks",
+                TwShares: "Shares",
+                ProfileViews: "Profile Views",
+                WatchTime: "Watch time (hours)",
+                Subscribers: "Subscribers",
+                Growth: "Growth"
+            }
+        };
+
+        let currentLang = 'ar';
+        const monthKeys = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        // --- Configuration: Platforms List ---
+        const platforms = [
+            { 
+                id: 'linkedin', name: 'LinkedIn', icon: 'fa-linkedin', color: '#0077b5',
+                fields: [
+                    { key: 'Posts', type: 'count' }, 
+                    { key: 'Impressions', type: 'reach' }, 
+                    { key: 'LiViews', type: 'info' }, 
+                    { key: 'Clicks', type: 'eng_part' }, 
+                    { key: 'CTR', type: 'info' }, 
+                    { key: 'Reactions', type: 'eng_part' }, 
+                    { key: 'Comments', type: 'eng_part' }, 
+                    { key: 'Reposts', type: 'eng_part' }, 
+                    { key: 'EngagementRateInput', type: 'info' } 
+                ]
+            },
+            { 
+                id: 'facebook', name: 'Facebook', icon: 'fa-facebook', color: '#1877f2',
+                fields: [
+                    { key: 'Posts', type: 'count' },
+                    { key: 'Reach', type: 'reach' },
+                    { key: 'Engagement', type: 'eng' }
+                ]
+            },
+            { 
+                id: 'instagram', name: 'Instagram', icon: 'fa-instagram', color: '#c32aa3',
+                fields: [
+                    { key: 'Posts', type: 'count' },
+                    { key: 'Reach', type: 'reach' },
+                    { key: 'Engagement', type: 'eng' }
+                ]
+            },
+            { 
+                id: 'twitter', name: 'Twitter (X)', icon: 'fa-twitter', color: '#000000',
+                fields: [
+                    { key: 'VerifiedFollowers', type: 'growth' },
+                    { key: 'Impressions', type: 'reach' },
+                    { key: 'EngagementRateInput', type: 'info' },
+                    { key: 'TwEngagements', type: 'eng' },
+                    { key: 'ProfileVisits', type: 'eng_bonus' },
+                    { key: 'Replies', type: 'eng_part' },
+                    { key: 'Likes', type: 'eng_part' },
+                    { key: 'Reposts', type: 'eng_part' },
+                    { key: 'Bookmarks', type: 'eng_part' },
+                    { key: 'TwShares', type: 'eng_part' }
+                ]
+            },
+            { 
+                id: 'tiktok', name: 'TikTok', icon: 'fa-tiktok', color: '#000000',
+                fields: [
+                    { key: 'Videos', type: 'count' },
+                    { key: 'Views', type: 'reach' },
+                    { key: 'Likes', type: 'eng_part' },
+                    { key: 'Comments', type: 'eng_part' },
+                    { key: 'ProfileViews', type: 'eng_bonus' } 
+                ]
+            },
+            { 
+                id: 'youtube', name: 'YouTube', icon: 'fa-youtube', color: '#ff0000',
+                fields: [
+                    { key: 'Videos', type: 'count' },
+                    { key: 'Views', type: 'reach' },
+                    { key: 'WatchTime', type: 'info' }, 
+                    { key: 'Subscribers', type: 'growth' }, 
+                    { key: 'Likes', type: 'eng_part' },
+                    { key: 'Comments', type: 'eng_part' }
+                ]
+            },
+            { 
+                id: 'snapchat', name: 'Snapchat', icon: 'fa-snapchat-ghost', color: '#fffc00', textColor: 'text-black',
+                fields: [
+                    { key: 'Videos', type: 'count' },
+                    { key: 'Views', type: 'reach' },
+                    { key: 'Likes', type: 'eng_part' }
+                ]
+            },
+            { 
+                id: 'whatsapp', name: 'WhatsApp Ch.', icon: 'fa-whatsapp', color: '#25d366',
+                fields: [
+                    { key: 'Posts', type: 'count' },
+                    { key: 'Reach', type: 'reach' }, 
+                    { key: 'Engagement', type: 'eng' },
+                    { key: 'Growth', type: 'growth' } 
+                ]
+            },
+            { 
+                id: 'telegram', name: 'Telegram Ch.', icon: 'fa-telegram', color: '#0088cc',
+                fields: [
+                    { key: 'Messages', type: 'count' },
+                    { key: 'Reach', type: 'reach' },
+                    { key: 'Engagement', type: 'eng' }
+                ]
+            }
+        ];
+
+        // --- Functions ---
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const body = document.body;
+            if (currentLang === 'en') {
+                body.classList.add('ltr');
+                body.setAttribute('dir', 'ltr');
+                document.getElementById('langBtnText').innerText = "عربي";
+            } else {
+                body.classList.remove('ltr');
+                body.setAttribute('dir', 'rtl');
+                document.getElementById('langBtnText').innerText = "English";
+            }
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+            renderForm();
+            const ths = document.querySelectorAll('th');
+            ths.forEach(th => th.style.textAlign = currentLang === 'en' ? 'left' : 'right');
+            loadData();
+            updateTrendChart(); // Refresh trend chart labels/data
+        }
+
+        function renderForm() {
+            const container = document.getElementById('platformsContainer');
+            const currentMonth = document.getElementById('monthInput').value;
+            const savedData = JSON.parse(localStorage.getItem('elite_data') || '{}');
+            const monthData = savedData[currentMonth] || {};
+
+            container.innerHTML = '';
+            
+            platforms.forEach(p => {
+                const gridCols = p.fields.length > 3 ? 'grid-cols-2' : 'grid-cols-3';
+                
+                let fieldsHTML = '';
+                p.fields.forEach(field => {
+                    const label = translations[currentLang][field.key] || field.key;
+                    const inputId = `${p.id}_${field.key}`;
+                    const val = monthData[inputId] || ''; 
+                    const placeholder = field.key === 'EngagementRateInput' || field.key === 'CTR' ? 'e.g. 5.2%' : '0';
+                    const inputType = field.key === 'EngagementRateInput' || field.key === 'CTR' ? 'text' : 'number';
+
+                    fieldsHTML += `
+                        <div>
+                            <label class="block text-[10px] text-gray-500 font-bold mb-1">${label}</label>
+                            <input type="${inputType}" id="${inputId}" value="${val}" oninput="saveData()" class="w-full border p-1 rounded text-sm focus:border-blue-500 bg-white" placeholder="${placeholder}">
+                        </div>
+                    `;
+                });
+
+                const section = `
+                    <div class="bg-slate-50 p-3 rounded border border-slate-200 hover:border-blue-300 transition">
+                        <div class="flex items-center mb-2 font-bold text-${p.textColor ? 'slate-800' : p.id === 'tiktok' ? 'slate-800' : p.id }">
+                            <i class="fab ${p.icon} w-6 text-lg" style="color:${p.color}"></i>
+                            <span class="mr-2 mx-2">${p.name}</span>
+                        </div>
+                        <div class="grid ${gridCols} gap-2">
+                            ${fieldsHTML}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += section;
+            });
+        }
+
+        // --- Local Storage Management ---
+        function saveData() {
+            const currentMonth = document.getElementById('monthInput').value;
+            const allData = JSON.parse(localStorage.getItem('elite_data') || '{}');
+            const monthData = {};
+            
+            platforms.forEach(p => {
+                p.fields.forEach(field => {
+                    const inputId = `${p.id}_${field.key}`;
+                    const element = document.getElementById(inputId);
+                    if(element) monthData[inputId] = element.value;
+                });
+            });
+            
+            const targetInput = document.getElementById('targetReachInput');
+            if(targetInput) monthData['targetReachInput'] = targetInput.value;
+
+            allData[currentMonth] = monthData;
+            localStorage.setItem('elite_data', JSON.stringify(allData));
+        }
+
+        function loadData() {
+            const currentMonth = document.getElementById('monthInput').value;
+            const allData = JSON.parse(localStorage.getItem('elite_data') || '{}');
+            const monthData = allData[currentMonth] || {};
+
+            platforms.forEach(p => {
+                p.fields.forEach(field => {
+                    const inputId = `${p.id}_${field.key}`;
+                    const element = document.getElementById(inputId);
+                    if(element) element.value = monthData[inputId] || '';
+                });
+            });
+
+            const targetInput = document.getElementById('targetReachInput');
+            if(targetInput) targetInput.value = monthData['targetReachInput'] || '';
+        }
+
+        function handleMonthChange() {
+            loadData();
+            document.getElementById('grandReach').innerText = '0';
+            document.getElementById('grandEng').innerText = '0';
+            document.getElementById('detailsTableBody').innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">${translations[currentLang].noData}</td></tr>`;
+            document.getElementById('aiSuggestionsList').innerHTML = `<li class="italic opacity-70">${translations[currentLang].aiWaiting}</li>`;
+            updateProgressBar(0, 0);
+        }
+
+        // --- Charts & Reports ---
+        let comparisonChart = null;
+        let trendChart = null;
+
+        function initChart() {
+            // Comparison Chart
+            const ctxComp = document.getElementById('comparisonChart').getContext('2d');
+            comparisonChart = new Chart(ctxComp, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Reach/Views', data: [], backgroundColor: '#3b82f6', borderRadius: 4 },
+                        { label: 'Engagement', data: [], backgroundColor: '#22c55e', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Trend Chart (Feature #1)
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: monthKeys, // Fixed Jan-Dec
+                    datasets: [
+                        { label: 'Total Reach', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.3 },
+                        { label: 'Total Engagement', data: [], borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.1)', fill: true, tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            updateTrendChart(); // Initial load
+        }
+
+        function updateProgressBar(actual, target) {
+            const bar = document.getElementById('targetProgressBar');
+            const textDisplay = document.getElementById('targetTextDisplay');
+            
+            if (!target || target <= 0) {
+                bar.style.width = '0%';
+                bar.innerText = '0%';
+                bar.className = 'bg-gray-400 h-4 rounded-full progress-bar-fill flex items-center justify-center text-[9px] text-white font-bold';
+                textDisplay.innerText = `${actual.toLocaleString()} / -`;
+                return;
+            }
+
+            const pct = Math.min((actual / target) * 100, 100).toFixed(1);
+            bar.style.width = `${pct}%`;
+            bar.innerText = `${pct}%`;
+            textDisplay.innerText = `${actual.toLocaleString()} / ${parseInt(target).toLocaleString()}`;
+
+            if (pct < 50) {
+                bar.className = 'bg-red-500 h-4 rounded-full progress-bar-fill flex items-center justify-center text-[9px] text-white font-bold';
+            } else if (pct < 80) {
+                bar.className = 'bg-yellow-500 h-4 rounded-full progress-bar-fill flex items-center justify-center text-[9px] text-white font-bold';
+            } else {
+                bar.className = 'bg-green-500 h-4 rounded-full progress-bar-fill flex items-center justify-center text-[9px] text-white font-bold';
+            }
+        }
+
+        // Feature 1 Logic: Update Trend Chart
+        function updateTrendChart() {
+            const allData = JSON.parse(localStorage.getItem('elite_data') || '{}');
+            const reachData = [];
+            const engData = [];
+
+            monthKeys.forEach(m => {
+                const mData = allData[m] || {};
+                let mReach = 0;
+                let mEng = 0;
+
+                platforms.forEach(p => {
+                    p.fields.forEach(field => {
+                        const inputId = `${p.id}_${field.key}`;
+                        const val = parseInt(mData[inputId]) || 0;
+                        if (field.type === 'reach') mReach += val;
+                        if (field.type === 'eng') mEng += val;
+                        const hasExplicitEng = p.fields.some(f => f.type === 'eng');
+                        if (!hasExplicitEng && field.type === 'eng_part') mEng += val;
+                    });
+                });
+                reachData.push(mReach);
+                engData.push(mEng);
+            });
+
+            trendChart.data.datasets[0].label = translations[currentLang].colReach;
+            trendChart.data.datasets[1].label = translations[currentLang].colEng;
+            trendChart.data.datasets[0].data = reachData;
+            trendChart.data.datasets[1].data = engData;
+            trendChart.update();
+        }
+
+        // Feature 5 Logic: AI Suggestions
+        function generateAIInsights(totalReach, totalEng, topPlatform, mostEngaging, data) {
+            const list = document.getElementById('aiSuggestionsList');
+            list.innerHTML = '';
+            const t = translations[currentLang];
+            const suggestions = [];
+
+            // 1. General Health
+            const globalER = totalReach > 0 ? (totalEng / totalReach) * 100 : 0;
+            if (globalER < 1 && totalReach > 1000) {
+                suggestions.push(`<li><i class="fas fa-exclamation-circle text-red-500 mx-1"></i> ${t.aiLowEng}</li>`);
+            } else if (globalER > 5) {
+                suggestions.push(`<li><i class="fas fa-check-circle text-green-500 mx-1"></i> ${t.aiGoodJob}</li>`);
+            }
+
+            // 2. Cross Promotion
+            if (topPlatform.reach > 0 && mostEngaging.name !== '-' && topPlatform.name !== mostEngaging.name) {
+                const msg = t.aiCrossPromote.replace('{0}', topPlatform.name).replace('{1}', mostEngaging.name);
+                suggestions.push(`<li><i class="fas fa-exchange-alt text-blue-500 mx-1"></i> ${msg}</li>`);
+            }
+
+            // 3. Platform Specific Checks
+            const tiktok = data.find(d => d.id === 'tiktok');
+            if (tiktok && tiktok.reach > 0 && tiktok.er > 5) {
+                suggestions.push(`<li><i class="fab fa-tiktok text-black mx-1"></i> ${t.aiBoostVideo}</li>`);
+            }
+            
+            // 4. Low Performance
+            data.forEach(p => {
+                if (p.reach === 0 && p.posts === 0) {
+                    // Inactive, ignore
+                } else if (p.reach < 100 && p.posts > 0) {
+                    const msg = t.aiFocusPlatform.replace('{0}', p.name);
+                    suggestions.push(`<li><i class="fas fa-arrow-up text-orange-500 mx-1"></i> ${msg}</li>`);
+                }
+            });
+
+            if (suggestions.length === 0) {
+                suggestions.push(`<li><i class="fas fa-info-circle text-gray-500 mx-1"></i> ${currentLang === 'ar' ? "الأداء مستقر، استمر في النشر بانتظام." : "Performance is stable. Keep posting regularly."}</li>`);
+            }
+
+            list.innerHTML = suggestions.join('');
+        }
+
+        let currentReportData = [];
+
+        function calculateReport(e) {
+            e.preventDefault();
+            
+            // Save data first to ensure trend chart is up to date with latest inputs
+            saveData(); 
+
+            const monthText = document.getElementById('monthInput').options[document.getElementById('monthInput').selectedIndex].text;
+            const targetReach = document.getElementById('targetReachInput').value;
+
+            let grandTotalReach = 0;
+            let grandTotalEng = 0;
+            let platformData = [];
+            let topPlatform = { name: '-', reach: 0 };
+
+            platforms.forEach(p => {
+                let posts = 0;
+                let reach = 0;
+                let eng = 0;
+                let details = [];
+
+                p.fields.forEach(field => {
+                    const inputElem = document.getElementById(`${p.id}_${field.key}`);
+                    const val = (field.key === 'EngagementRateInput' || field.key === 'CTR') ? inputElem.value : (parseInt(inputElem.value) || 0);
+                    
+                    const label = translations[currentLang][field.key];
+                    if (val !== 0 && val !== '') details.push(`${label}: ${val.toLocaleString()}`);
+
+                    if (field.type === 'count') posts = val;
+                    if (field.type === 'reach') reach = val; 
+                    if (field.type === 'eng') eng = val;
+                    
+                    const hasExplicitEng = p.fields.some(f => f.type === 'eng');
+                    if (!hasExplicitEng && field.type === 'eng_part') eng += val;
+                });
+
+                grandTotalReach += reach;
+                grandTotalEng += eng;
+
+                if (reach > topPlatform.reach) {
+                    topPlatform = { name: p.name, reach: reach, stat: reach.toLocaleString() };
+                }
+
+                if (details.length > 0) {
+                    const er = reach > 0 ? ((eng / reach) * 100).toFixed(2) : 0;
+                    platformData.push({ 
+                        ...p, 
+                        id: p.id,
+                        posts, 
+                        reach, 
+                        eng, 
+                        er, 
+                        detailsStr: details.join(' | ') 
+                    });
+                }
+            });
+
+            currentReportData = platformData;
+
+            // Update UI
+            document.getElementById('grandReach').innerText = grandTotalReach.toLocaleString();
+            document.getElementById('grandEng').innerText = grandTotalEng.toLocaleString();
+            
+            const reachLabel = currentLang === 'ar' ? 'وصول/مشاهدات' : 'Reach/Views';
+            document.getElementById('topPlatformName').innerText = topPlatform.name;
+            document.getElementById('topPlatformStat').innerText = `${topPlatform.stat} ${reachLabel}`;
+
+            updateProgressBar(grandTotalReach, targetReach);
+            updateTable(platformData);
+            updateChart(platformData);
+            
+            // Update Feature 1: Trend Chart
+            updateTrendChart();
+
+            // Update Feature 5: AI Insights
+            let mostEngaging = platformData.reduce((max, obj) => (obj.eng > max.eng) ? obj : max, platformData[0] || {name: '-', eng: 0});
+            generateAIInsights(grandTotalReach, grandTotalEng, topPlatform, mostEngaging, platformData);
+
+            generateEmail(monthText, grandTotalReach, grandTotalEng, topPlatform, platformData);
+        }
+
+        function updateTable(data) {
+            const tbody = document.getElementById('detailsTableBody');
+            tbody.innerHTML = '';
+            
+            data.sort((a, b) => b.reach - a.reach);
+
+            data.forEach(row => {
+                const tr = `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-2 font-bold text-slate-700 text-start">
+                            <i class="fab ${row.icon} mx-2" style="color:${row.color}"></i>${row.name}
+                        </td>
+                        <td class="p-2 text-center text-xs text-gray-500">${row.posts > 0 ? row.posts : '-'}</td>
+                        <td class="p-2 font-bold text-center">${row.reach.toLocaleString()}</td>
+                        <td class="p-2 text-center">${row.eng.toLocaleString()}</td>
+                        <td class="p-2 text-blue-600 font-bold text-center">${row.er}%</td>
+                    </tr>
+                `;
+                tbody.innerHTML += tr;
+            });
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-gray-400">${translations[currentLang].noData}</td></tr>`;
+            }
+        }
+
+        function updateChart(data) {
+            comparisonChart.data.labels = data.map(d => d.name);
+            comparisonChart.data.datasets[0].label = translations[currentLang].colReach;
+            comparisonChart.data.datasets[1].label = translations[currentLang].colEng;
+            
+            comparisonChart.data.datasets[0].data = data.map(d => d.reach);
+            comparisonChart.data.datasets[1].data = data.map(d => d.eng);
+            comparisonChart.update();
+        }
+
+        function generateEmail(month, totalReach, totalEng, topPlatform, data) {
+            let mostEngaging = data.reduce((max, obj) => (obj.eng > max.eng) ? obj : max, data[0] || {name: '-', eng: 0});
+            
+            const lang = currentLang;
+            let report = '';
+            const targetReach = document.getElementById('targetReachInput').value;
+            let targetText = "";
+
+            if (targetReach > 0) {
+                const pct = ((totalReach / targetReach) * 100).toFixed(1);
+                targetText = lang === 'ar' ? `- 🎯 نسبة تحقيق المستهدف: ${pct}%` : `- 🎯 Target Achievement: ${pct}%`;
+            }
+
+            if (lang === 'ar') {
+                const breakdown = data.map(p => `- ${p.name}: ${p.detailsStr}`).join('\n\n');
+                report = `الموضوع: تقرير الأداء الرقمي - ${month}
+
+السيد المدير،
+تحياتي،
+
+إليك ملخص أداء المنصات الرقمية (Digital Ecosystem):
+
+1. الملخص العام:
+- إجمالي المشاهدات/الوصول: ${totalReach.toLocaleString()}
+- إجمالي التفاعل: ${totalEng.toLocaleString()}
+${targetText}
+
+2. أبرز المنصات:
+- 🏆 الأكثر انتشاراً: ${topPlatform.name}
+- 🔥 الأكثر تفاعلاً: ${mostEngaging.name}
+
+3. التفاصيل:
+${breakdown}
+
+مع التحية.`;
+            } else {
+                const breakdown = data.map(p => `- ${p.name}: ${p.detailsStr}`).join('\n\n');
+                report = `Subject: Digital Performance Report - ${month}
+
+Dear Manager,
+Greetings,
+
+Here is the summary of our Digital Ecosystem performance:
+
+1. Overview:
+- Total Reach/Views: ${totalReach.toLocaleString()}
+- Total Engagement: ${totalEng.toLocaleString()}
+${targetText}
+
+2. Top Performers:
+- 🏆 Highest Reach: ${topPlatform.name}
+- 🔥 Highest Engagement: ${mostEngaging.name}
+
+3. Breakdown:
+${breakdown}
+
+Best regards.`;
+            }
+
+            document.getElementById('emailTemplate').value = report;
+        }
+
+        // --- FEATURE 4: Export to CSV ---
+        function exportToCSV() {
+            if (!currentReportData || currentReportData.length === 0) {
+                alert(currentLang === 'ar' ? 'لا توجد بيانات للتصدير. يرجى إصدار التقرير أولاً.' : 'No data to export. Please generate report first.');
+                return;
+            }
+
+            const month = document.getElementById('monthInput').value;
+            const headers = ['Platform', 'Posts/Content', 'Reach/Views', 'Engagement', 'Rate %', 'Details'];
+            
+            // Add BOM for Excel Arabic support
+            let csvContent = "\uFEFF";
+            csvContent += headers.join(",") + "\n";
+
+            currentReportData.forEach(row => {
+                // Escape commas in details string
+                const safeDetails = `"${row.detailsStr.replace(/"/g, '""')}"`;
+                const rowData = [
+                    row.name,
+                    row.posts,
+                    row.reach,
+                    row.eng,
+                    row.er + '%',
+                    safeDetails
+                ];
+                csvContent += rowData.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Elite_Report_${month}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function copyEmail() {
+            document.getElementById("emailTemplate").select();
+            document.execCommand("copy");
+            alert(currentLang === 'ar' ? "تم نسخ النص!" : "Text Copied!");
+        }
+
+        // Initialize
+        window.onload = function() {
+            renderForm();
+            initChart();
+            loadData(); // Load data on startup
+        };
+
+    </script>
+</body>
+</html>
